@@ -14,22 +14,26 @@ strict TypeScript, Biome, Vitest and Playwright.
 
 ## Develop
 
+Bun is the package manager and the JavaScript runtime, at the version
+`packageManager` pins in `package.json`. `bunfig.toml` makes `bun run` use Bun
+for tools whose shebang asks for Node.js.
+
 ```sh
-npm ci
-npx playwright install chromium webkit
-npm run dev
+bun install
+bun run playwright install chromium webkit
+bun run dev
 ```
 
 | Script | What it does |
 | --- | --- |
-| `npm run check` | `svelte-kit sync` and `svelte-check`, warnings fail |
-| `npm run lint` | Biome formatting, lint and import-order check |
-| `npm run format` | apply Biome's safe fixes |
-| `npm test` | Vitest unit tests in `tests/unit` |
-| `npm run test:integration` | the real engine wasm in a Node worker thread; needs `scripts/fetch-fixture-wasm.sh` (Zig 0.17.0) once, or `AVALANCHE_FIXTURE_WASM` pointing at a built pin |
-| `npm run test:e2e` | Playwright against a production build, Chromium and WebKit |
-| `npm run test:e2e:served` | Playwright against the built container image, served by `scripts/serve-image.sh` |
-| `npm run build` | static build into `build/` |
+| `bun run check` | `svelte-kit sync` and `svelte-check`, warnings fail |
+| `bun run lint` | Biome formatting, lint and import-order check |
+| `bun run format` | apply Biome's safe fixes |
+| `bun run test` | Vitest unit tests in `tests/unit` |
+| `bun run test:integration` | the real engine wasm in a worker thread; needs `scripts/fetch-fixture-wasm.sh` (Zig 0.17.0) once, or `AVALANCHE_FIXTURE_WASM` pointing at a built pin |
+| `bun run test:e2e` | Playwright against a production build, Chromium and WebKit |
+| `bun run test:e2e:served` | Playwright against the built container image, served by `scripts/serve-image.sh` |
+| `bun run build` | static build into `build/` |
 
 CI runs the same five checks on every push, to any branch, and every pull request,
 then builds every pin with Zig 0.17.0 (`scripts/build-pins.sh`, cached on the

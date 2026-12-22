@@ -1,11 +1,11 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /// <reference types="node" />
 // Writes the Caddyfile snippet that sends the site's Content-Security-Policy as a
 // response header: the csp directives from csp.config.ts, with script-src
 // carrying every boot-script hash the build wrote into its pages' CSP meta tags.
 // See docs/image.md.
 //
-//   node scripts/write-csp-header.ts <build dir> <snippet.caddy>
+//   bun scripts/write-csp-header.ts <build dir> <snippet.caddy>
 
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";

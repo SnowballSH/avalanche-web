@@ -1,8 +1,8 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 // Prints the import and export names and kinds of a wasm module as JSON, sorted,
 // in the form WebAssembly.Module.imports/exports report them.
 //
-//   node scripts/record-abi.mjs path/to/avalanche.wasm > vendor/avalanche-web-abi2/abi.json
+//   bun scripts/record-abi.mjs path/to/avalanche.wasm > vendor/avalanche-web-abi2/abi.json
 
 import { readFile } from "node:fs/promises";
 

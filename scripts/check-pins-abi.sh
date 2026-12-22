@@ -15,7 +15,7 @@ if [[ -z "$outdir" ]]; then
 	exit 2
 fi
 
-pins="$(node "$root/scripts/pins-catalogue.ts" list "$catalogue")"
+pins="$(bun "$root/scripts/pins-catalogue.ts" list "$catalogue")"
 if [[ -z "$pins" ]]; then
 	echo "check-pins-abi: $catalogue lists no pins" >&2
 	exit 1
@@ -28,7 +28,7 @@ while IFS=$'\t' read -r id _commit; do
 		echo "check-pins-abi: $wasm is missing" >&2
 		exit 1
 	fi
-	node "$root/scripts/check-abi.ts" "$wasm"
+	bun "$root/scripts/check-abi.ts" "$wasm"
 	checked=$((checked + 1))
 done <<<"$pins"
 

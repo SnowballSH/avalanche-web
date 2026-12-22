@@ -22,14 +22,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version-file: package.json
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm run lint
-      - run: npm test
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run lint
+      - run: bun run test
       - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
         with:
           version: 0.17.0
@@ -41,22 +40,21 @@ jobs:
       - if: steps.pins.outputs.cache-hit != 'true'
         run: scripts/build-pins.sh build-pins/out
       - run: scripts/check-pins-abi.sh build-pins/out
-      - run: npm run test:integration
+      - run: bun run test:integration
         env:
           AVALANCHE_FIXTURE_WASM: build-pins/out/engines/v5.0.0-3274054/avalanche.wasm
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
+      - run: bun run playwright install --with-deps chromium webkit
+      - run: bun run test:e2e
 
   image:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version-file: package.json
-          cache: npm
-      - run: npm ci
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -68,8 +66,8 @@ jobs:
           push: false
           cache-from: type=gha,scope=avalanche-web-image
           cache-to: type=gha,scope=avalanche-web-image,mode=max
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e:served
+      - run: bun run playwright install --with-deps chromium webkit
+      - run: bun run test:e2e:served
         env:
           AVALANCHE_IMAGE: ${{ env.LOCAL_IMAGE }}
           CONTAINER_ENGINE: docker

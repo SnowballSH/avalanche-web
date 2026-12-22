@@ -41,8 +41,8 @@ self-hosted through npm.
 - Biome lints only the `<script>` block of a `.svelte` file, so
   `noUnusedImports` and `noUnusedVariables` are off for `*.svelte`; symbols
   used only in the template would otherwise be reported.
-- `npm run format` runs `biome check --write`, so that formatting and import
-  order are fixed by the same command that `npm run lint` checks.
+- `bun run format` runs `biome check --write`, so that formatting and import
+  order are fixed by the same command that `bun run lint` checks.
 - Vitest externalises `node_modules`, which breaks `?raw` imports of licence
   files and JSON imports of `package.json` there, so the unit config inlines
   exactly those two import shapes.
@@ -70,7 +70,7 @@ them records the wasm import and export names and kinds that
 `scripts/vendor-abi.sh <commit>` re-derives the copy from the commit's git
 objects (a local clone through `AVALANCHE_REPO`, else a shallow fetch from
 GitHub) and with `--check` fails on any drift, so the vendored tree can never
-be edited in place. `node scripts/record-abi.mjs <avalanche.wasm>` regenerates
+be edited in place. `bun scripts/record-abi.mjs <avalanche.wasm>` regenerates
 `abi.json`; a pin whose ABI differs from it belongs to a new ABI version with
 its own vendored directory. Avalanche 5.0.0 built with Zig 0.17.0 exports
 `__stack_pointer` as a global alongside the four host imports, five callable
@@ -92,7 +92,7 @@ local serving that the end-to-end tests rely on are described under
 The vendored sources import each other with `.ts` extensions and use
 `Promise.withResolvers`, so `tsconfig.json` sets `allowImportingTsExtensions`
 and `rewriteRelativeImportExtensions` on top of SvelteKit's `esnext` lib. Its
-`src/node/` adapters (a worker-thread client and a stdio CLI) need Node's
+`src/node/` adapters (a worker-thread client and a stdio CLI) need Node.js
 globals, which the app never uses, so they are excluded from the type check;
 Biome skips `vendor/` entirely, since upstream formats it with its own
 configuration and the drift check would reject any reformatting.
@@ -165,9 +165,9 @@ when `deviceMemory` is absent.
 transitions in place and notifies its listeners, and `release` of a lease
 that is no longer the held one is a no-op.
 
-The integration test, `npm run test:integration`, runs
+The integration test, `bun run test:integration`, runs
 `tests/integration/engine.node.test.ts` under `vitest.integration.config.ts`
-against the real `v5.0.0-3274054` wasm in a Node worker thread. The fixture
+against the real `v5.0.0-3274054` wasm in a worker thread. The fixture
 comes from `scripts/fetch-fixture-wasm.sh`, which builds the commit with Zig
 0.17.0 and `-Dversion=v5.0.0-3274054` from a scratch checkout of
 `AVALANCHE_REPO` (or a shallow fetch from GitHub) into the git-ignored

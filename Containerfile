@@ -1,8 +1,8 @@
-FROM docker.io/library/node:26.10.0-trixie@sha256:a723b54c35a76e947095a20a67d39585bb09c862e6b1adeb8a9f518f95e34fb0 AS pins
+FROM docker.io/oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS pins
 ARG TARGETARCH
 ARG ZIG_VERSION=0.17.0
 RUN apt-get update \
- && apt-get install -y --no-install-recommends zstd \
+ && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils zstd \
  && rm -rf /var/lib/apt/lists/*
 RUN set -eu; \
     case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
@@ -27,18 +27,18 @@ RUN --mount=type=cache,id=avalanche-web-zig,target=/root/.cache/zig \
     --mount=type=cache,id=avalanche-web-git,target=/var/cache/avalanche \
     AVALANCHE_GIT_CACHE=/var/cache/avalanche/avalanche.git scripts/build-pins.sh /pins
 
-FROM docker.io/library/node:26.10.0-trixie@sha256:a723b54c35a76e947095a20a67d39585bb09c862e6b1adeb8a9f518f95e34fb0 AS site
+FROM docker.io/oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS site
 WORKDIR /src
-RUN chown node:node /src
-USER node
-COPY --chown=node:node package.json package-lock.json .npmrc ./
-RUN npm ci --no-audit --no-fund
-COPY --chown=node:node . .
-RUN npm run check
-RUN npm run lint
-RUN npm test
-RUN npm run build
-RUN node scripts/write-csp-header.ts build csp.caddy
+RUN chown bun:bun /src
+USER bun
+COPY --chown=bun:bun package.json bun.lock bunfig.toml ./
+RUN bun install --frozen-lockfile
+COPY --chown=bun:bun . .
+RUN bun run check
+RUN bun run lint
+RUN bun run test
+RUN bun run build
+RUN bun scripts/write-csp-header.ts build csp.caddy
 
 FROM docker.io/library/caddy:2.11.4@sha256:0c994536bddb66445885237f1a5dcc1916bccea922661c76b4e9fc24061f9b52
 ARG SOURCE_COMMIT=unknown

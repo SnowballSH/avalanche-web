@@ -7,7 +7,7 @@
 #
 #   scripts/build-pins.sh <outdir>
 #
-# Needs git, zig 0.17.0, node, zstd and gzip. See docs/pins.md.
+# Needs git, zig 0.17.0, bun, zstd and gzip. See docs/pins.md.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,7 +20,7 @@ if [[ -z "$outdir" ]]; then
 fi
 
 missing=()
-for tool in git zig node zstd gzip; do
+for tool in git zig bun zstd gzip; do
 	command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
 if [[ ${#missing[@]} -gt 0 ]]; then
@@ -28,7 +28,7 @@ if [[ ${#missing[@]} -gt 0 ]]; then
 	exit 1
 fi
 
-pins="$(node "$root/scripts/pins-catalogue.ts" list "$catalogue")"
+pins="$(bun "$root/scripts/pins-catalogue.ts" list "$catalogue")"
 
 rm -rf "$outdir/engines"
 mkdir -p "$outdir/engines"
@@ -37,9 +37,9 @@ while IFS=$'\t' read -r id commit; do
 	wasm="$outdir/engines/$id/avalanche.wasm"
 	echo "build-pins: pin $id ($commit)" >&2
 	"$root/scripts/build-avalanche-wasm.sh" "$commit" "$wasm" "$id"
-	node "$root/scripts/check-abi.ts" "$wasm"
+	bun "$root/scripts/check-abi.ts" "$wasm"
 	zstd --quiet --force -19 --zstd=wlog=23 -T0 "$wasm" -o "$wasm.zst"
 	gzip --best --no-name --keep --force "$wasm"
 done <<<"$pins"
 
-node "$root/scripts/pins-catalogue.ts" emit "$catalogue" "$outdir"
+bun "$root/scripts/pins-catalogue.ts" emit "$catalogue" "$outdir"

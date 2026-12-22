@@ -21,14 +21,14 @@ export default defineConfig({
 	],
 	webServer: [
 		{
-			command: `npm run build && npm run preview -- --port ${port} --host 127.0.0.1 --strictPort`,
+			command: `bun run build && bun run preview --port ${port} --host 127.0.0.1 --strictPort`,
 			url: `http://127.0.0.1:${port}/analysis`,
 			env: { BOARD_HARNESS: "1" },
 			reuseExistingServer: !process.env.CI,
 			timeout: 180_000,
 		},
 		{
-			command: `npm run preview -- --port ${nonIsolatedPort} --host 127.0.0.1 --strictPort`,
+			command: `bun run preview --port ${nonIsolatedPort} --host 127.0.0.1 --strictPort`,
 			url: `http://127.0.0.1:${nonIsolatedPort}/analysis`,
 			env: { AVALANCHE_ISOLATION: "off" },
 			reuseExistingServer: !process.env.CI,

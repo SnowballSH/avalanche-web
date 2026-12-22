@@ -7,7 +7,7 @@ passes them through untouched.
 
 ## Stages
 
-1. **`pins`** (`node:26` plus Zig 0.17.0, downloaded from ziglang.org and
+1. **`pins`** (`oven/bun:1.5.0` plus Zig 0.17.0, downloaded from ziglang.org and
    checked against its pinned sha256 for the build architecture) runs
    `scripts/build-pins.sh /pins`: every catalogue pin is built from a clean
    checkout of its commit with `-Dversion=<pin id>`, gated on the recorded
@@ -17,9 +17,9 @@ passes them through untouched.
    Zig's global cache and the Avalanche object cache are BuildKit cache
    mounts, so a catalogue change rebuilds only the commits it adds. Pins are
    never copied into the image unchecked.
-2. **`site`** (`node:26`) runs as the image's unprivileged `node` user, so
+2. **`site`** (`oven/bun:1.5.0`) runs as the image's unprivileged `bun` user, so
    tests that depend on file permissions behave as they do on a workstation.
-   It runs `npm ci`, `check`, `lint`, the unit tests and `build`, then
+   It runs `bun install`, `check`, `lint`, the unit tests and `build`, then
    `scripts/write-csp-header.ts` writes `csp.caddy` (below).
 3. **final** (`caddy:2.11.4`) removes the `cap_net_bind_service` file
    capability from the binary, runs as the unprivileged `avalanche` user
@@ -97,7 +97,7 @@ that fallback, so a missing asset is a 404 rather than the HTML shell.
 ```sh
 podman build -f Containerfile -t avalanche-web:local .
 scripts/serve-image.sh                  # http://127.0.0.1:8080
-npm run test:e2e:served                 # serves the image on 127.0.0.1:8095
+bun run test:e2e:served                 # serves the image on 127.0.0.1:8095
 ```
 
 `scripts/serve-image.sh [image] [port]` runs the image the way the host does

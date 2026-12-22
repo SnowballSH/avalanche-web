@@ -1,10 +1,10 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /// <reference types="node" />
 // Compares a wasm module's imports and exports (names and kinds) with the ABI
 // recorded for the site's vendored bindings. Exits 1 and lists every difference
 // on a mismatch.
 //
-//   node scripts/check-abi.ts <path/to/avalanche.wasm> [--abi vendor/avalanche-web-abi2/abi.json]
+//   bun scripts/check-abi.ts <path/to/avalanche.wasm> [--abi vendor/avalanche-web-abi2/abi.json]
 
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

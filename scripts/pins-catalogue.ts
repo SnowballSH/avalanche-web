@@ -1,10 +1,10 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /// <reference types="node" />
 // Reads engines/pins.json, validating it against the catalogue schema.
 //
-//   node scripts/pins-catalogue.ts list <pins.json>
+//   bun scripts/pins-catalogue.ts list <pins.json>
 //     prints one "<id>\t<commit>" line per pin, for build-pins.sh to iterate
-//   node scripts/pins-catalogue.ts emit <pins.json> <outdir>
+//   bun scripts/pins-catalogue.ts emit <pins.json> <outdir>
 //     writes <outdir>/engines/pins.json with each pin's sha256 and bytes, measured
 //     from <outdir>/engines/<id>/avalanche.wasm
 

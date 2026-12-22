@@ -28,7 +28,7 @@ non-empty, every `id` starts with `[a-z0-9]` and continues with `[a-z0-9.-]`,
 every `commit` is the full 40-character lowercase hash, `label` is non-empty,
 `date` is `YYYY-MM-DD`, and no `id` or `commit` repeats. `tests/unit/pins-catalogue.test.ts`
 checks the committed file against the schema, so a malformed catalogue fails
-`npm test` before any build starts.
+`bun run test` before any build starts.
 
 The served catalogue, `/engines/pins.json`, is the same document with
 `sha256` and `bytes` added to each pin. Both describe the uncompressed wasm:
@@ -53,7 +53,7 @@ For each pin, in catalogue order:
    come from there instead, still without reading its working tree.
    `-Dversion` is what `uci` reports after `id name Avalanche`. Without it,
    the engine embeds the build timestamp, changing the bytes and digest.
-2. `node scripts/check-abi.ts` compares the module's imports and exports,
+2. `bun scripts/check-abi.ts` compares the module's imports and exports,
    names and kinds, with `vendor/avalanche-web-abi2/abi.json` and fails the
    build on any difference.
 3. `zstd -19 --zstd=wlog=23` and `gzip --best --no-name` write
@@ -64,7 +64,7 @@ For each pin, in catalogue order:
    `ERR_ZSTD_WINDOW_SIZE_TOO_BIG`). `--ultra -22` gives a 32 MiB window for
    this module and saved nothing measurable once capped.
 
-`node scripts/pins-catalogue.ts emit` then hashes each wasm and writes
+`bun scripts/pins-catalogue.ts emit` then hashes each wasm and writes
 `<outdir>/engines/pins.json`. The whole of `<outdir>/engines` is recreated on
 every run, so a retired pin leaves no output behind.
 
@@ -72,10 +72,9 @@ every run, so a retired pin leaves no output behind.
 same `build-avalanche-wasm.sh` and only chooses the cache location, so there
 is one build path.
 
-The build needs `git`, `zig` 0.17.0, `node`, `zstd` and `gzip`, and refuses
+The build needs `git`, `zig` 0.17.0, `bun`, `zstd` and `gzip`, and refuses
 to start when one is missing. The ABI check and the catalogue tooling run
-under Node's native type stripping, so the image's pin-building stage must
-carry Node as well as Zig.
+under Bun, so the image's pin-building stage must carry Bun as well as Zig.
 
 ## Reproducibility
 
@@ -97,7 +96,7 @@ The `verify` job installs Zig 0.17.0 with `mlugg/setup-zig`, restores
 and the catalogue validator, runs `build-pins.sh` on a miss, runs
 `scripts/check-pins-abi.sh build-pins/out` (which fails on an empty pin list,
 a missing wasm, or an ABI difference, so a restored cache is gated too), and
-then runs `npm run test:integration` with `AVALANCHE_FIXTURE_WASM` pointing
+then runs `bun run test:integration` with `AVALANCHE_FIXTURE_WASM` pointing
 at the first pin.
 
 ## Adding a pin
@@ -106,7 +105,7 @@ at the first pin.
    commit needs a second Zig toolchain; the current pin builder uses 0.17.0.
    Confirm its wasm exports and imports match `abi.json` with
    `scripts/build-avalanche-wasm.sh <commit> /tmp/candidate.wasm <id>` and
-   `node scripts/check-abi.ts /tmp/candidate.wasm`. An ABI change needs a new
+   `bun scripts/check-abi.ts /tmp/candidate.wasm`. An ABI change needs a new
    version and design review.
 2. Add an entry to `engines/pins.json`. Put a pin meant to be the fallback
    default first; the first catalogue entry is used when the visitor's saved
